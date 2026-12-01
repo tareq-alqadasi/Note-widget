@@ -1,0 +1,43 @@
+// ==UserScript==
+// @name         Notes Widget
+// @namespace    http://tampermonkey.net/
+// @version      1.0
+// @description  Floating notes widget with auto-save.
+// @match        *://*/*
+// @grant        none
+// @run-at       document-idle
+// ==/UserScript==
+
+(function () {
+    'use strict';
+    if (document.getElementById('notes-widget')) return;
+
+    const STORAGE_KEY = 'my_notes_widget_data';
+    const SIZE_KEY    = 'my_notes_widget_size';
+    const SEPARATOR   = '----\n';
+    const MIN_W = 220, MIN_H = 140;
+
+    const style = document.createElement('style');
+    style.textContent = `
+        #notes-widget {
+            position: fixed; bottom: 20px; right: 20px;
+            width: min(320px, calc(100vw - 32px));
+            height: 300px;
+            min-width: ${MIN_W}px; min-height: ${MIN_H}px;
+            background: #fff; border: 1px solid #ccc; border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 2147483647;
+            font-family: Tahoma, sans-serif; display: flex; flex-direction: column;
+            direction: rtl; overflow: hidden;
+        }
+        #notes-widget-header {
+            padding: 8px 12px; background: #f5f5f5; border-bottom: 1px solid #ddd;
+            cursor: move; display: flex; justify-content: space-between; align-items: center;
+            font-weight: bold; font-size: 14px;
+            user-select: none; touch-action: none; flex-shrink: 0;
+        }
+        #notes-widget-header .title { flex: 1; }
+        #notes-widget-header .btns { display: flex; gap: 4px; }
+        #notes-widget-header button {
+            background: none; border: none; cursor: pointer; font-size: 16px;
+            font-weight: bold; color: #555; padding: 2px 6px; line-height: 1;
+        }
